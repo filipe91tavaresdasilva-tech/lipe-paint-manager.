@@ -1,1 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1f33" />
+    <meta name="description" content="Consulta profissional de dados de colorimetria automotiva." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>LIPE Paint Manager</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navegação principal">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">LP</span>
+          <div>
+            <strong>LIPE</strong>
+            <span>PAINT MANAGER</span>
+          </div>
+        </div>
+        <nav class="nav-list">
+          <button class="nav-item active" type="button" data-view="search">
+            <span aria-hidden="true">⌕</span><span>Pesquisa</span>
+          </button>
+          <button class="nav-item" type="button" data-view="formulas">
+            <span aria-hidden="true">◇</span><span>Fórmulas</span>
+          </button>
+          <button class="nav-item" type="button" data-view="history">
+            <span aria-hidden="true">◷</span><span>Histórico</span>
+          </button>
+          <button class="nav-item" type="button" data-view="register">
+            <span aria-hidden="true">＋</span><span>Nova fórmula</span>
+          </button>
+        </nav>
+        <div class="offline-status" id="offlineStatus">
+          <span class="status-dot"></span>
+          <span>Conectado</span>
+        </div>
+      </aside>
 
+      <main class="main-content">
+        <header class="topbar">
+          <button class="menu-button" id="menuButton" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button>
+          <div>
+            <p class="eyebrow">Colorimetria automotiva</p>
+            <h1 id="pageTitle">Pesquisa de cor</h1>
+          </div>
+          <button class="icon-button" id="installButton" type="button" hidden title="Instalar aplicativo">⇩</button>
+        </header>
+
+        <section class="view active" id="searchView" aria-labelledby="pageTitle">
+          <div class="notice notice-warning">
+            <strong>Uso responsável</strong>
+            <span>O LIPE nunca apresenta dados técnicos sem fonte identificada. Fórmulas confirmadas precisam de validação oficial; fórmulas locais não confirmadas são marcadas como experimentais.</span>
+          </div>
+
+          <form class="search-card" id="searchForm">
+            <div class="search-card-head">
+              <div>
+                <p class="eyebrow">Consulta técnica</p>
+                <h2>Localizar formulação</h2>
+              </div>
+              <button class="button button-primary" type="submit">Buscar</button>
+            </div>
+
+            <div class="form-grid">
+              <label>
+                <span>Fabricante do veículo</span>
+                <input id="vehicleManufacturer" name="vehicleManufacturer" list="vehicleManufacturerOptions" placeholder="Ex.: Volkswagen" autocomplete="off" />
+                <datalist id="vehicleManufacturerOptions"></datalist>
+              </label>
+              <label>
+                <span>Modelo</span>
+                <input id="vehicleModel" name="vehicleModel" placeholder="Ex.: Gol" autocomplete="off" />
+              </label>
+              <label>
+                <span>Ano</span>
+                <input id="vehicleYear" name="vehicleYear" inputmode="numeric" maxlength="4" placeholder="Ex.: 2024" />
+              </label>
+              <label>
+                <span>Código original</span>
+                <input id="originalCode" name="originalCode" placeholder="Ex.: código OEM" autocomplete="off" />
+              </label>
+              <label>
+                <span>Nome da cor</span>
+                <input id="colorName" name="colorName" placeholder="Ex.: nome comercial" autocomplete="off" />
+              </label>
+              <label>
+                <span>Fabricante do sistema de tinta</span>
+                <select id="paintManufacturer" name="paintManufacturer">
+                  <option value="">Todos os sistemas</option>
+                </select>
+              </label>
+            </div>
+          </form>
+
+          <div class="results-head">
+            <h2 id="resultsTitle">Resultados</h2>
+            <span class="result-count" id="resultCount">0 registros</span>
+          </div>
+          <div class="empty-state" id="searchEmpty">
+            <span class="empty-icon" aria-hidden="true">⌕</span>
+            <h3>Comece uma pesquisa</h3>
+            <p>Use o código original, nome da cor ou dados do veículo. Nenhum dado técnico será exibido sem uma fonte registrada.</p>
+          </div>
+          <div class="formula-list" id="searchResults"></div>
+        </section>
+
+        <section class="view" id="formulasView" aria-labelledby="pageTitle">
+          <div class="section-toolbar">
+            <div>
+              <p class="eyebrow">Banco local</p>
+              <h2>Fórmulas cadastradas</h2>
+            </div>
+            <button class="button button-secondary" type="button" data-go="register">Cadastrar fórmula</button>
+          </div>
+          <div class="notice" id="formulaRegistryNotice">
+            <strong>Fonte necessária</strong>
+            <span>O banco inicial não contém fórmulas técnicas. Cadastre apenas dados autorizados e indicados pela ficha técnica.</span>
+          </div>
+          <div class="formula-list" id="formulaRegistry"></div>
+        </section>
+
+        <section class="view" id="historyView" aria-labelledby="pageTitle">
+          <div class="section-toolbar">
+            <div>
+              <p class="eyebrow">Consultas recentes</p>
+              <h2>Histórico</h2>
+            </div>
+            <button class="button button-danger" id="clearHistory" type="button">Limpar histórico</button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </section>
+
+        <section class="view" id="registerView" aria-labelledby="pageTitle">
+          <form class="search-card registration-card" id="formulaForm">
+            <div class="search-card-head">
+              <div>
+                <p class="eyebrow">Cadastro autorizado</p>
+                <h2>Nova fórmula</h2>
+              </div>
+              <button class="button button-primary" type="submit">Salvar localmente</button>
+            </div>
+            <div class="notice notice-warning">
+              <strong>Responsabilidade técnica</strong>
+              <span>Preencha apenas dados fornecidos por fabricante, representante autorizado ou fonte auditada. Informe a origem e a data de validação.</span>
+            </div>
+            <div class="form-grid">
+              <label><span>Fabricante do veículo</span><input name="vehicleManufacturer" required /></label>
+              <label><span>Modelo</span><input name="vehicleModel" required /></label>
+              <label><span>Ano</span><input name="vehicleYear" inputmode="numeric" maxlength="4" required /></label>
+              <label><span>Código original da cor</span><input name="originalCode" required /></label>
+              <label><span>Nome da cor</span><input name="colorName" required /></label>
+              <label><span>Fabricante do sistema de tinta</span><select name="paintManufacturer" id="registrationPaintManufacturer" required></select></label>
+              <label><span>Variante / condição</span><input name="variant" placeholder="Ex.: base padrão" /></label>
+              <label><span>Classificação</span><select name="status" required><option value="experimental">Experimental — não validada</option><option value="confirmed">Confirmada oficialmente</option></select></label>
+              <label><span>Fonte oficial / referência</span><input name="source" required placeholder="Documento, ficha ou representante" /></label>
+              <label><span>Data da fonte</span><input name="sourceDate" type="date" /></label>
+              <label class="full-width"><span>Fórmula / relação de pigmentos</span><textarea name="formula" required rows="5" placeholder="Informe apenas a relação técnica autorizada. Inclua unidade e proporção de cada componente."></textarea></label>
+              <label class="full-width"><span>Observações e limitações</span><textarea name="notes" rows="3" placeholder="Ex.: versão da fórmula, lote, condições de mistura ou validação pendente."></textarea></label>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js" defer></script>
+  </body>
+</html>
